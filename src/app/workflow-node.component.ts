@@ -8,12 +8,11 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-  <div class="workflow-node" [ngClass]="node.type.toLowerCase()">
+  <div class="workflow-node" [ngClass]="nodeType.toLowerCase()">
   
   <header>
-    <span class="node-icon">{{ node.type === 'TASK' ? '⚙️' : (node.type === 'CONDITION' ? '❓' : '➡️') }}</span>
+    <span class="node-icon">{{ nodeType === 'TASK' ? '⚙️' : (nodeType === 'CONDITION' ? '❓' : '➡️') }}</span>
     <span class="node-name">{{ node.name }}</span>
-    <button class="expand-btn" title="Zoom In">🔍</button>
   </header>
 
   <div *ngIf="checkOptimization()" class="optimization-tip">
@@ -22,33 +21,33 @@ import { CommonModule } from '@angular/common';
 
   <div class="node-children-wrapper">
 
-    <ng-container *ngIf="node.type === 'PIPELINE' && node.children">
+    <ng-container *ngIf="nodeType === 'PIPELINE' && node.children">
       <div *ngFor="let child of node.children" class="pipeline-step">
-        <div class="connector-line"></div> <app-workflow-node [node]="child"></app-workflow-node> </div>
+        <div class="connector-line"></div> <app-workflow-node [node]="child"></app-workflow-node> 
+      </div>
     </ng-container>
 
-    <ng-container *ngIf="node.type === 'CONDITION'">
+    <ng-container *ngIf="nodeType === 'CONDITION' && node.branches">
       
       <div class="condition-check">
-        **IF:** ({{ node.condition }})
+        **Decisió** ({{ node.data?.variable || 'Variable' }}):
       </div>
 
-      <div class="condition-split">
-        <div class="branch true-branch">
-          <div class="branch-label">✔️ TRUE</div>
-          <div class="branch-content" *ngIf="node.trueBranch">
-            <div *ngFor="let child of node.trueBranch" class="branch-step">
-              <div class="connector-arrow"></div> <app-workflow-node [node]="child"></app-workflow-node> </div>
+      <div class="condition-split-multi">
+        
+        <div class="branch-multi" 
+             *ngFor="let branch of node.branches" 
+             [ngClass]="{'else-branch': branch.label.toLowerCase().includes('else')}">
+             
+          <div class="branch-label">{{ branch.label }}</div>
+          
+          <div class="branch-content">
+            <div *ngFor="let child of branch.children" class="branch-step">
+              <div class="connector-arrow"></div> <app-workflow-node [node]="child"></app-workflow-node> 
+            </div>
           </div>
         </div>
-
-        <div class="branch false-branch">
-          <div class="branch-label">❌ FALSE</div>
-          <div class="branch-content" *ngIf="node.falseBranch">
-            <div *ngFor="let child of node.falseBranch" class="branch-step">
-              <div class="connector-arrow"></div> <app-workflow-node [node]="child"></app-workflow-node> </div>
-          </div>
-        </div>
+        
       </div>
       
     </ng-container>
@@ -58,31 +57,24 @@ import { CommonModule } from '@angular/common';
 </div>
 `,
   styles: [`
-   /* src/app/components/workflow-node/workflow-node.component.css (ACTUALITZAT) */
+  /* src/app/components/workflow-node/workflow-node.component.css */
 
 .workflow-node {
     border: 1px solid #ccc;
     padding: 15px;
-    margin: 10px 0; /* Marges ajustats */
+    margin: 10px 0;
     border-radius: 8px;
-    background-color: #f9f9f9;
     position: relative;
-    /* Centra el node respecte al seu pare si és part d'un flux lineal */
-    max-width: fit-content; 
+    max-width: fit-content;
 }
+
 .task { border: 2px solid #007bff; background-color: #e6f2ff; }
 .pipeline { border: 2px solid #28a745; background-color: #e6ffe6; }
-.condition { 
-    border: 2px solid #ffc107; 
-    background-color: #fff8e6;
-    /* La condició es visualitza com un rombe o bifurcació */
-    padding: 10px 20px; 
-} 
+.condition { border: 2px solid #ffc107; background-color: #fff8e6; } 
 
-.workflow-node header { /* ... (sense canvis) */ }
-.optimization-tip { /* ... (sense canvis) */ }
+.workflow-node header { /* ... (Sense canvis) ... */ }
 
-/* Línia de connexió VERTICAL per a PIPELINE */
+/* --- 1. PIPELINE Connectors (Vertical) --- */
 .pipeline-step {
     display: flex;
     flex-direction: column;
@@ -90,64 +82,51 @@ import { CommonModule } from '@angular/common';
 }
 .connector-line {
     width: 2px;
-    height: 30px; /* Llargada de la línia entre nodes */
+    height: 30px; 
     background-color: #aaa;
 }
 
-/* Estils de Bifurcació CONDITIONAL */
-
+/* --- 2. CONDITION Connectors (Multi-Branca) --- */
 .condition-check {
     text-align: center;
     font-weight: bold;
-    color: #6d4200;
     margin-bottom: 15px;
 }
 
-.condition-split {
+.condition-split-multi {
     display: flex;
     justify-content: space-around;
+    align-items: flex-start;
     padding: 10px 0;
-    position: relative;
-    /* Dibuixa la línia horizontal de connexió sota el node CONDITION */
-    &::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 5%;
-        width: 90%;
-        height: 2px;
-        background-color: #ffc107;
-        z-index: 1;
-    }
+    gap: 15px; /* Espai entre branques */
 }
 
-.branch {
-    width: 45%; /* Espai per a les dues branques */
+.branch-multi {
+    flex: 1 1 0; /* Distribució igualitària de l'espai disponible */
+    min-width: 100px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    position: relative;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
 }
 
 .branch-label {
     padding: 5px;
-    font-size: 0.9em;
     font-weight: bold;
-    z-index: 2; /* Assegura que l'etiqueta està sobre la línia */
-}
-.true-branch .branch-label { background-color: #28a745; color: white; border-radius: 4px 4px 0 0; }
-.false-branch .branch-label { background-color: #dc3545; color: white; border-radius: 4px 4px 0 0; }
-
-.branch-content {
-    border: 1px solid #ddd;
-    border-top: none;
-    padding: 10px;
-    margin-top: -1px; /* Per solapar amb l'etiqueta */
     width: 100%;
+    text-align: center;
+    background-color: #ffc107;
+    color: black;
     box-sizing: border-box;
 }
 
-/* FLETXA DESCENDENT (connector-arrow) */
+.else-branch .branch-label {
+    background-color: #dc3545; /* Color diferent per l'ELSE */
+    color: white;
+}
+
+/* FLETXA DESCENDENT */
 .connector-arrow {
     width: 2px;
     height: 20px;
@@ -167,19 +146,20 @@ import { CommonModule } from '@angular/common';
     `]
 })
 export class WorkflowNodeComponent {
-  @Input({ required: true }) node!: WorkflowNode;
+    @Input({ required: true }) node!: WorkflowNode;
 
-  /**
-   * Mètode per a l'auto-optimització (exemple trencador):
-   * Analitza la complexitat i la profunditat.
-   */
-  checkOptimization(): string | null {
-    if (this.node.type === 'PIPELINE' && this.node.children && this.node.children.length > 5) {
-      return '⚠️ Alt nivell d\'anidament. Considera modularitzar el sub-flux.';
+    nodeType: 'TASK' | 'CONDITION' | 'PIPELINE' = 'TASK';
+  
+    ngOnInit(): void {
+      // Inicialitzem el tipus
+      this.nodeType = this.node.type;
     }
-    if (this.node.type === 'CONDITION' && (!this.node.falseBranch || this.node.falseBranch.length === 0)) {
-      return '💡 Condició sense branca ELSE. És intencional?';
+  
+    // Exemple d'Optimització (Element Trencador)
+    checkOptimization(): string | null {
+      if (this.nodeType === 'PIPELINE' && this.node.children && this.node.children.length > 5) {
+        return '⚠️ Alt nivell d\'anidament. Considera fer-ne un sub-flux reutilitzable.';
+      }
+      return null;
     }
-    return null;
   }
-}

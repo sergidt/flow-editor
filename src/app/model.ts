@@ -30,6 +30,34 @@ export interface WorkflowNode {
   falseBranch?: WorkflowNode[]; // Només per a 'CONDITION': el sub-flux si no es compleix
 }
 
+// src/app/models/node.model.ts
+
+// ... (WorkflowNode i altres definicions anteriors es mantenen)
+
+/**
+ * Defineix l'estructura d'una Branca dins d'un node CONDITION.
+ * Cada branca té una etiqueta (per a la lògica) i un array de nodes fills (recursivitat).
+ */
+export interface ConditionalBranch {
+    // Etiqueta que defineix la condició d'aquesta branca (e.g., 'Valor < 100', 'ELSE')
+    label: string; 
+    // La llista de nodes a executar en aquesta branca (Recursivitat!)
+    children: WorkflowNode[]; 
+  }
+  
+  // Actualització de la Interfície WorkflowNode (només la part de CONDITION):
+ // export interface WorkflowNode {
+      // ... (id, name, type, data es mantenen)
+  
+      // Per al tipus 'CONDITION': Array de branques condicionals.
+  //    branches?: ConditionalBranch[]; 
+      
+      // Eliminem les propietats antigues:
+  //    condition?: never; 
+  //    trueBranch?: never;
+  //    falseBranch?: never;
+  //}
+
 // Exemple de dades inicials (Arbre d'exemple)
 export const INITIAL_WORKFLOW: WorkflowNode = {
   id: 'root-001',
