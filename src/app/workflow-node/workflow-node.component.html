@@ -1,0 +1,47 @@
+<div class="workflow-node" [ngClass]="nodeType.toLowerCase()">
+  
+  <header>
+    <span class="node-icon">{{ nodeType === 'TASK' ? '⚙️' : (nodeType === 'CONDITION' ? '❓' : '➡️') }}</span>
+    <span class="node-name">{{ node.name }}</span>
+  </header>
+
+  <div *ngIf="checkOptimization()" class="optimization-tip">
+    {{ checkOptimization() }}
+  </div>
+
+  <div class="node-children-wrapper">
+
+    <ng-container *ngIf="nodeType === 'PIPELINE' && node.children">
+      <div *ngFor="let child of node.children" class="pipeline-step">
+        <div class="connector-line"></div> <app-workflow-node [node]="child"></app-workflow-node> 
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="nodeType === 'CONDITION' && node.branches">
+      
+      <div class="condition-check">
+        **Decisió** ({{ node.data?.variable || 'Variable' }}):
+      </div>
+
+      <div class="condition-split-multi">
+        
+        <div class="branch-multi" 
+             *ngFor="let branch of node.branches" 
+             [ngClass]="{'else-branch': branch.label.toLowerCase().includes('else')}">
+             
+          <div class="branch-label">{{ branch.label }}</div>
+          
+          <div class="branch-content">
+            <div *ngFor="let child of branch.children" class="branch-step">
+              <div class="connector-arrow"></div> <app-workflow-node [node]="child"></app-workflow-node> 
+            </div>
+          </div>
+        </div>
+        
+      </div>
+      
+    </ng-container>
+    
+  </div>
+
+</div>

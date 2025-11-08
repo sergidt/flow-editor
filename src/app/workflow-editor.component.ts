@@ -2,14 +2,14 @@
 import { Component, OnInit } from '@angular/core';
 import { WorkflowNode, WorkflowNodeSchema } from './workflow.schema';
 import { COMPLEX_WORKFLOW } from './initial-data';
-import { WorkflowNodeComponent } from './workflow-node.component';
-import { CommonModule, JsonPipe } from '@angular/common';
+import { WorkflowNodeComponent } from './workflow-node/workflow-node.component';
+import { CommonModule } from '@angular/common';
 import { ZodError } from 'zod';
 
 @Component({
   selector: 'app-workflow-editor',
   standalone: true,
-  imports: [WorkflowNodeComponent, CommonModule, JsonPipe],
+  imports: [WorkflowNodeComponent, CommonModule],
   template: `
     <h2>🛠️ Editor de Fluxos Recursius (Zod + Multi-Branca)</h2>
     

@@ -1,0 +1,86 @@
+/* src/app/components/workflow-node/workflow-node.component.css */
+
+.workflow-node {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    position: relative;
+    max-width: fit-content;
+}
+
+.task { border: 2px solid #007bff; background-color: #e6f2ff; }
+.pipeline { border: 2px solid #28a745; background-color: #e6ffe6; }
+.condition { border: 2px solid #ffc107; background-color: #fff8e6; } 
+
+.workflow-node header { /* ... (Sense canvis) ... */ }
+
+/* --- 1. PIPELINE Connectors (Vertical) --- */
+.pipeline-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.connector-line {
+    width: 2px;
+    height: 30px; 
+    background-color: #aaa;
+}
+
+/* --- 2. CONDITION Connectors (Multi-Branca) --- */
+.condition-check {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.condition-split-multi {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 10px 0;
+    gap: 15px; /* Espai entre branques */
+}
+
+.branch-multi {
+    flex: 1 1 0; /* Distribució igualitària de l'espai disponible */
+    min-width: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+}
+
+.branch-label {
+    padding: 5px;
+    font-weight: bold;
+    width: 100%;
+    text-align: center;
+    background-color: #ffc107;
+    color: black;
+    box-sizing: border-box;
+}
+
+.else-branch .branch-label {
+    background-color: #dc3545; /* Color diferent per l'ELSE */
+    color: white;
+}
+
+/* FLETXA DESCENDENT */
+.connector-arrow {
+    width: 2px;
+    height: 20px;
+    background-color: #aaa;
+    position: relative;
+    margin: 5px 0;
+}
+.connector-arrow::after {
+    content: '▼';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7em;
+    color: #aaa;
+}

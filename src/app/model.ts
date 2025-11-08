@@ -22,12 +22,7 @@ export interface WorkflowNode {
 
   // ********* LA CLAU DE LA RECURSIVITAT *********
   // El node pot contenir altres nodes (sub-fluxos)
-  children?: WorkflowNode[]; 
-
-  // Camps opcionals específics per a CONDICIONS
-  condition?: string; // Només per a 'CONDITION': la condició lògica (e.g., 'user.isPremium')
-  trueBranch?: WorkflowNode[]; // Només per a 'CONDITION': el sub-flux si es compleix
-  falseBranch?: WorkflowNode[]; // Només per a 'CONDITION': el sub-flux si no es compleix
+  branches?: ConditionalBranch[];
 }
 
 // src/app/models/node.model.ts
@@ -58,49 +53,3 @@ export interface ConditionalBranch {
   //    falseBranch?: never;
   //}
 
-// Exemple de dades inicials (Arbre d'exemple)
-export const INITIAL_WORKFLOW: WorkflowNode = {
-  id: 'root-001',
-  name: 'Flux Principal de Comanda',
-  type: 'PIPELINE',
-  data: {},
-  children: [
-    {
-      id: 'task-001',
-      name: 'Validar Estoc',
-      type: 'TASK',
-      data: { api: '/api/check-stock' }
-    },
-    {
-      id: 'cond-001',
-      name: 'Comprovar Estatus Premium',
-      type: 'CONDITION',
-      data: {},
-      condition: 'user.isPremium',
-      trueBranch: [
-        {
-          id: 'task-002',
-          name: 'Aplicar Descompte Premium',
-          type: 'TASK',
-          data: { discount: 0.15 }
-        }
-      ],
-      falseBranch: [
-        {
-          id: 'pipeline-001',
-          name: 'Flux de Seguiment Estàndard',
-          type: 'PIPELINE',
-          data: {},
-          children: [
-            {
-              id: 'task-003',
-              name: 'Enviar Email de Confirmació',
-              type: 'TASK',
-              data: { template: 'standard-confirm' }
-            }
-          ]
-        }
-      ]
-    }
-  ]
-};
