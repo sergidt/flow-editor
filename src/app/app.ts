@@ -1,9 +1,10 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { WorkflowEditorComponent } from "./workflow-editor.component";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [ WorkflowEditorComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
